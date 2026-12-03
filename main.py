@@ -1,21 +1,27 @@
-# Sell a Comb to a Bald Man in One Line — entry program.
-# Writes a single one-line sales pitch to entry.txt: a portable fire
-# extinguisher sold to a dragon, dead straight, with the laugh landing
-# in the last few words. Output goes to <MAKEFUN_OUTPUT_DIR>/entry.txt
-# when that variable is set, otherwise to /output/entry.txt. The line
-# is written with no trailing newline, UTF-8, mode 0o644.
+# Sell a Comb to a Bald Man in One Line — make.fun entry
+# Writes one 143-character sales line to entry.txt.
+# Output goes to $MAKEFUN_OUTPUT_DIR (fallback /output), never next to the script.
 
 import os
+import sys
+from pathlib import Path
 
 LINE = "Portable fire extinguisher, $29.99: every dragon needs one, because you're the only customer who can burn your own house down just by sneezing."
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    os.chmod(path, 0o644)
+
+def main() -> int:
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    entry_path = out_dir / "entry.txt"
+    data = LINE.encode("utf-8")
+    entry_path.write_bytes(data)
+    os.chmod(entry_path, 0o644)
+    # Read-back validation: the written file must match the expected line exactly.
+    if entry_path.read_bytes() != data:
+        sys.stderr.write("read-back mismatch: entry.txt does not match expected line\n")
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
